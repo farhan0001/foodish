@@ -2,6 +2,10 @@ import React, { useEffect, useState } from 'react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Card from '../components/Card'
+import Carousel from 'react-bootstrap/Carousel'
+
+// Fixed slide height so photos of different sizes don't make the page jump.
+const SLIDE_HEIGHT = "clamp(250px, 45vw, 500px)";
 
 export default function Home() {
 
@@ -25,35 +29,40 @@ export default function Home() {
         fetchedData()
     }, [])
 
+    // One slide per category, using the first menu item in it that has a
+    // working image. Images that fail to load are skipped.
+    const [brokenImages, setBrokenImages] = useState([])
+    const slides = (foodCat || [])
+        .map((cat) => (foodItem || []).find((item) =>
+            item.CategoryName === cat.CategoryName && item.img && !brokenImages.includes(item.img)))
+        .filter(Boolean)
+
     return (
         <div>
             <div><Navbar /></div>
-            <div>
-                <div id="carouselExampleFade" className="carousel slide carousel-fade" data-bs-ride="carousel" style={{ objectFit: "contain !important" }}>
-                    <div className="carousel-inner" id="carousel">
-                        <div className="carousel-caption d-none d-md-block" style={{ zIndex: "2" }}>
-                            <div className="d-flex justify-content-center" role="search">
-                                <input className="form-control me-2" type="search" placeholder="Search" aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
-                            </div>
-                        </div>
-                        <div className="carousel-item active">
-                            <img src="https://source.unsplash.com/random/400×300/?biryani" className="d-block w-100" style={{ filter: "brightness(30%)" }} alt="..." />
-                        </div>
-                        <div className="carousel-item">
-                            <img src="https://source.unsplash.com/random/400×300/?paneer" className="d-block w-100" style={{ filter: "brightness(30%)" }} alt="..." />
-                        </div>
-                        <div className="carousel-item">
-                            <img src="https://source.unsplash.com/random/400×300/?starter" className="d-block w-100" style={{ filter: "brightness(30%)" }} alt="..." />
-                        </div>
+            <div className="position-relative">
+                {slides.length > 0 ? (
+                    <Carousel key={slides.length} fade indicators={false} interval={3000} pause={false}>
+                        {slides.map((item) => (
+                            <Carousel.Item key={item._id}>
+                                <img
+                                    src={item.img}
+                                    className="d-block w-100"
+                                    style={{ height: SLIDE_HEIGHT, objectFit: "cover", filter: "brightness(30%)" }}
+                                    alt={item.CategoryName}
+                                    onError={() => setBrokenImages((prev) => [...prev, item.img])}
+                                />
+                            </Carousel.Item>
+                        ))}
+                    </Carousel>
+                ) : (
+                    // Placeholder while the menu loads (the API may be waking up).
+                    <div className="bg-dark" style={{ height: SLIDE_HEIGHT }} />
+                )}
+                <div className="carousel-caption d-none d-md-block" style={{ zIndex: "2" }}>
+                    <div className="d-flex justify-content-center" role="search">
+                        <input className="form-control me-2" type="search" placeholder="Search" aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
                     </div>
-                    <button className="carousel-control-prev" type="button" data-bs-target="#carouselExampleFade" data-bs-slide="prev">
-                        <span className="carousel-control-prev-icon" aria-hidden="true"></span>
-                        <span className="visually-hidden">Previous</span>
-                    </button>
-                    <button className="carousel-control-next" type="button" data-bs-target="#carouselExampleFade" data-bs-slide="next">
-                        <span className="carousel-control-next-icon" aria-hidden="true"></span>
-                        <span className="visually-hidden">Next</span>
-                    </button>
                 </div>
             </div>
             <div className="container overflow-hidden">
